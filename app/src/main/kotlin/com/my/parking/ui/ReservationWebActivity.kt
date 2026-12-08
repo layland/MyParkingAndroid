@@ -97,12 +97,12 @@ class ReservationWebActivity : AppCompatActivity() {
         webView.evaluateJavascript("(function(){ return !document.querySelector('input[type=password]'); })()") { result ->
             if (result == "true" && !confirmationShown && !submissionGate.hasStarted && !isFinishing) {
                 confirmationShown = true
+                val submissionCount = ReservationPeriod.splitForSubmission(reservationDraft.reservationPeriod).size
+                val confirmationMessage = getString(R.string.reservation_confirmation_message) +
+                    if (submissionCount > 1) "\n\n총 ${submissionCount}건으로 나누어 등록합니다." else ""
                 AlertDialog.Builder(this)
                     .setTitle(R.string.reservation_confirmation_title)
-                    .setMessage(
-                        getString(R.string.reservation_confirmation_message) + "\n\n" +
-                            "총 ${ReservationPeriod.splitForSubmission(reservationDraft.reservationPeriod).size}건으로 나누어 등록합니다.",
-                    )
+                    .setMessage(confirmationMessage)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.confirm) { _, _ -> submitReservation() }
                     .show()
